@@ -48,6 +48,8 @@ Also included: toast notifications, loading and error states (with a "Try again"
 | Mobile navigation | Bottom bar on phones (< 600 px) with Home, Shop, Sell, Favourites and Account, as in the Objective 2 mobile prototype |
 | Accessibility | Animations switched off for users who ask for reduced motion (`prefers-reduced-motion`), current page announced to screen readers (`aria-current`), visible focus ring on product cards (keyboard only), Escape closes the phone filter panel |
 | Loading states | Grey "skeleton" cards on the home page, the shop and the product page while json-server answers, error message with a "Try again" button when the API is stopped |
+| 3D effects | Product cards, category tiles and the product photo lean towards the mouse with a moving shadow and light reflection (`shared/tilt` directive + CSS `perspective`); the home hero shows the clothes at different depths. Flat on touch screens and for people who reduce motion |
+| Refactoring | Repeated code moved to one place: one `showError()` rule for the 7 form-error helpers, one `toggleAndNotify()` for every favourite heart, one `LoginPrompt` for every "log in first" redirect, shared `initials()` and `timeAgo()`, one 3D transform recipe in CSS. Same behaviour, checked page by page |
 | Code splitting | Every page is lazy-loaded (`loadComponent`); inside pages, `@defer` blocks load the "My messages" and "Profile" tabs and the contact form only when they are needed (separate chunks in the build) |
 | Code quality | ESLint (`angular-eslint`, recommended + accessibility rules for templates): 0 errors. Prettier: all files formatted with the rules of `.prettierrc`. Every service, component and important function has a comment |
 | Performance | Light assets (SVG drawings of a few hundred bytes, inline SVG icons, system fonts, no icon or font download), photos reduced in the browser before saving (`image-utils.ts`), `loading="lazy"` on card images, no layout shift while a page loads (CLS), `robots.txt` for search engines, Lighthouse measured on the production build |
@@ -129,12 +131,16 @@ src/
       message.service.ts   "Contact seller" messages and inbox
       contact.service.ts   Contact form of the Support pages
       validators.ts        Shared form rules (phone, cities, passwords match)
+      forms.ts             showError(): when a form field shows its error message
+      format.ts            initials() and timeAgo() ("3 days ago")
+      login-prompt.ts      Sends visitors to Log in, then back to the same page
       toast.service.ts     Notifications
       listing-filter.ts    Pure filtering and sorting functions
-      image-utils.ts       Photo resizing, "x days ago"
+      image-utils.ts       Photo resizing before saving
     shared/                Reusable components
       header, footer, bottom-nav, product-card, condition-label,
-      seller-badge, star-rating, icon, toast-container
+      seller-badge, star-rating, icon, toast-container,
+      tilt (3D directive)
     pages/                 One folder per page
       home, shop, product-detail, seller-profile, sell, account
       (+ profile-settings, account-messages), auth, forgot-password,
@@ -148,6 +154,7 @@ src/
 - **Reactive forms** with built-in validators, a custom group validator (passwords must match) and a pattern for Tunisian phone numbers.
 - **HTTP** through `HttpClient` in services only; pages never call the API directly.
 - **Filtering logic** is a pure function (`listing-filter.ts`) so it is easy to read and to test.
+- **3D tilt directive** (`appTilt`): it only writes `--tilt-x` and `--tilt-y` on the element; the shared `.tilt` rule in `styles.css` turns them into `--tilt-transform`, and each element only picks its `--tilt-strength` and `--tilt-depth`. Its listeners are plain DOM listeners, so moving the mouse never runs change detection.
 - **Deferrable views** (`@defer`): code that is not needed for the first screen is downloaded later, e.g. `@defer (on viewport; prefetch on idle)` for the contact form.
 - **Linting and formatting**: `eslint.config.js` (created by `ng add angular-eslint`) and `.prettierrc` (print width 100, single quotes).
 
@@ -171,6 +178,7 @@ src/
 - Responsive: 375 px (phone), 768 px (tablet), 1280 px (desktop)
 - Phone (375 px): the bottom bar appears, its current tab is highlighted; filters, toasts and footer stay visible above it
 - Loading states: DevTools › Network › "Slow 4G", reload the shop: grey skeleton cards appear before the items
+- 3D: move the mouse over a product card, a category tile or the home picture: it leans towards the pointer. With Windows' animation effects off, everything stays flat
 - Phone filters: open the filter panel, press Escape or tap the dark background: the panel closes
 - `@defer`: DevTools › Network › JS, open My account › My messages: a new small file is downloaded at that moment
 - Reduced motion (Windows: Settings › Accessibility › Visual effects › Animation effects off): pages change without animation

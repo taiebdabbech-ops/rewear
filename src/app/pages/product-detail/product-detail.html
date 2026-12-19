@@ -37,7 +37,7 @@
 
     <div class="product">
       <section class="gallery" aria-label="Photos">
-        <div class="main-photo">
+        <div class="main-photo tilt-photo" appTilt>
           <img [src]="mainPhoto()" [alt]="item.title" />
           @if (item.status === 'sold') {
             <span class="sold-flag">Sold</span>

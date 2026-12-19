@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { showError } from '../../core/forms';
 import { ToastService } from '../../core/toast.service';
 import { CITIES, cleanPhone, passwordsMatch, TN_PHONE } from '../../core/validators';
 import { Icon } from '../../shared/icon/icon';
@@ -75,14 +76,12 @@ export class Auth {
 
   /** Should the error under this log-in field be shown? */
   loginInvalid(name: 'email' | 'password'): boolean {
-    const control = this.loginForm.controls[name];
-    return control.invalid && (control.touched || this.loginSubmitted());
+    return showError(this.loginForm.controls[name], this.loginSubmitted());
   }
 
   /** Should the error under this sign-up field be shown? */
   signupInvalid(name: string): boolean {
-    const control = this.signupForm.get(name);
-    return !!control && control.invalid && (control.touched || this.signupSubmitted());
+    return showError(this.signupForm.get(name), this.signupSubmitted());
   }
 
   /** Log-in form: checks the fields, asks AuthService, then redirects or shows an error. */

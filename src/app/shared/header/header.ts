@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { initials } from '../../core/format';
 import { CATEGORIES } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../icon/icon';
@@ -42,7 +43,7 @@ export class Header {
   /** Letters shown in the round avatar, e.g. "SB" for Sarra Ben Ali. */
   readonly initials = computed(() => {
     const user = this.auth.user();
-    return user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
+    return user ? initials(user.firstName, user.lastName) : '';
   });
 
   onSearchInput(event: Event): void {

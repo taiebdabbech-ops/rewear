@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { showError } from '../../core/forms';
 import { Icon } from '../../shared/icon/icon';
 
 /**
@@ -28,8 +29,7 @@ export class ForgotPassword {
 
   /** True when the e-mail is wrong and the user already touched the field or pressed Send. */
   invalid(): boolean {
-    const control = this.form.controls.email;
-    return control.invalid && (control.touched || this.submitted());
+    return showError(this.form.controls.email, this.submitted());
   }
 
   /** Checks the form, then shows the neutral confirmation (no API call in this simulation). */

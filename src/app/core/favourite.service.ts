@@ -2,7 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { API_URL } from './api';
 import { AuthService } from './auth.service';
+import { LoginPrompt } from './login-prompt';
 import { Favourite, newId } from './models';
+import { ToastService } from './toast.service';
 
 /** What happened after a click on a heart (used to choose the toast message). */
 export type FavouriteResult = 'added' | 'removed' | 'login-required';
@@ -15,6 +17,8 @@ export type FavouriteResult = 'added' | 'removed' | 'login-required';
 export class FavouriteService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly loginPrompt = inject(LoginPrompt);
 
   private readonly _favourites = signal<Favourite[]>([]);
 
@@ -57,5 +61,20 @@ export class FavouriteService {
       error: () => this._favourites.update((list) => list.filter((f) => f.id !== favourite.id)),
     });
     return 'added';
+  }
+
+  /**
+   * Click on a heart (product card or product page): toggles the favourite, then tells the
+   * user what happened. Visitors are sent to Log in.
+   */
+  toggleAndNotify(listingId: string): void {
+    const result = this.toggle(listingId);
+    if (result === 'login-required') {
+      this.loginPrompt.open('Log in to save your favourites.');
+      return;
+    }
+    this.toast.show(
+      result === 'added' ? 'Added to your favourites' : 'Removed from your favourites',
+    );
   }
 }

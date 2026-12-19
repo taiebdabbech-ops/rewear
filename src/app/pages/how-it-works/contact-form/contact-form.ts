@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth.service';
 import { ContactService } from '../../../core/contact.service';
+import { showError } from '../../../core/forms';
 import { CONTACT_SUBJECTS, ContactSubject, newId } from '../../../core/models';
 import { ToastService } from '../../../core/toast.service';
 import { Icon } from '../../../shared/icon/icon';
@@ -49,8 +50,7 @@ export class ContactForm {
 
   /** Should the error under this field be shown? */
   invalid(name: ContactField): boolean {
-    const control = this.form.controls[name];
-    return control.invalid && (control.touched || this.submitted());
+    return showError(this.form.controls[name], this.submitted());
   }
 
   /** Checks the form, then POST /contactMessages through ContactService. */

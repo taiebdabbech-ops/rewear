@@ -12,10 +12,12 @@
         <a routerLink="/how-it-works" class="btn btn-secondary">How it works</a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <img src="images/coat-camel.svg" alt="" />
-      <img src="images/tshirt-green.svg" alt="" />
-      <img src="images/dress-forest.svg" alt="" />
+    <div class="hero-art" aria-hidden="true" appTilt>
+      <div class="hero-stage">
+        <img src="images/coat-camel.svg" alt="" />
+        <img src="images/tshirt-green.svg" alt="" />
+        <img src="images/dress-forest.svg" alt="" />
+      </div>
     </div>
   </div>
 </section>
@@ -50,7 +52,7 @@
   </div>
   <div class="tiles">
     @for (tile of tiles; track tile.name) {
-      <a class="tile" [routerLink]="['/shop', tile.name.toLowerCase()]">
+      <a class="tile" appTilt [routerLink]="['/shop', tile.name.toLowerCase()]">
         <img [src]="tile.image" [alt]="tile.name" />
         <span class="tile-text">
           <strong>{{ tile.name }}</strong>

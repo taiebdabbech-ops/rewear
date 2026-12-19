@@ -9,17 +9,19 @@ import {
   untracked,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { FavouriteService } from '../../core/favourite.service';
-import { timeAgo } from '../../core/image-utils';
+import { initials, timeAgo } from '../../core/format';
 import { ListingService } from '../../core/listing.service';
+import { LoginPrompt } from '../../core/login-prompt';
 import { MessageService } from '../../core/message.service';
 import { CONDITION_INFO, newId } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { UserService } from '../../core/user.service';
 import { ConditionLabel } from '../../shared/condition-label/condition-label';
 import { Icon } from '../../shared/icon/icon';
+import { Tilt } from '../../shared/tilt/tilt';
 import { ProductCard } from '../../shared/product-card/product-card';
 import { SellerBadge } from '../../shared/seller-badge/seller-badge';
 import { StarRating } from '../../shared/star-rating/star-rating';
@@ -30,7 +32,7 @@ import { StarRating } from '../../shared/star-rating/star-rating';
  */
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink, DatePipe, ConditionLabel, SellerBadge, StarRating, ProductCard, Icon],
+  imports: [RouterLink, DatePipe, ConditionLabel, SellerBadge, StarRating, ProductCard, Icon, Tilt],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +49,7 @@ export class ProductDetail {
   private readonly auth = inject(AuthService);
   private readonly messages = inject(MessageService);
   private readonly toast = inject(ToastService);
-  private readonly router = inject(Router);
+  private readonly loginPrompt = inject(LoginPrompt);
 
   readonly loading = this.listingService.loading;
   readonly conditionInfo = CONDITION_INFO;
@@ -127,29 +129,19 @@ export class ProductDetail {
     });
   }
 
-  /** Letters of the seller avatar, e.g. "AM". */
-  initials(firstName: string, lastName: string): string {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  }
+  /** Letters of the seller avatar, e.g. "AM" (shared helper in core/format.ts). */
+  readonly initials = initials;
 
   /** Heart button: same behaviour as on the product cards. */
   toggleFavourite(): void {
     const listing = this.listing();
-    if (!listing) return;
-    const result = this.favourites.toggle(listing.id);
-    if (result === 'login-required') {
-      this.goToLogin('Log in to save your favourites.');
-      return;
-    }
-    this.toast.show(
-      result === 'added' ? 'Added to your favourites' : 'Removed from your favourites',
-    );
+    if (listing) this.favourites.toggleAndNotify(listing.id);
   }
 
   /** Visitors must log in before writing to a seller. */
   openContact(): void {
     if (!this.auth.isLoggedIn()) {
-      this.goToLogin('Log in to contact the seller.');
+      this.loginPrompt.open('Log in to contact the seller.');
       return;
     }
     this.contactOpen.set(true);
@@ -188,11 +180,5 @@ export class ProductDetail {
           this.toast.show('The message could not be sent. Is the API running?', 'error');
         },
       });
-  }
-
-  /** Toast + Log in page, then back to this product after log-in (returnUrl). */
-  private goToLogin(message: string): void {
-    this.toast.show(message, 'info');
-    this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
   }
 }

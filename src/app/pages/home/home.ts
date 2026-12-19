@@ -4,6 +4,7 @@ import { ListingService } from '../../core/listing.service';
 import { Category } from '../../core/models';
 import { UserService } from '../../core/user.service';
 import { Icon } from '../../shared/icon/icon';
+import { Tilt } from '../../shared/tilt/tilt';
 import { ProductCard } from '../../shared/product-card/product-card';
 
 /** One square of the "Shop by category" section. */
@@ -19,7 +20,7 @@ interface CategoryTile {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ProductCard, Icon],
+  imports: [RouterLink, ProductCard, Icon, Tilt],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

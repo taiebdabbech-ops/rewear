@@ -31,19 +31,46 @@
   flex-wrap: wrap;
   margin-top: 20px;
 }
+/* 3D hero: the three clothes stand at different depths, in perspective.
+   With a mouse, the group turns slightly towards the pointer (appTilt directive). */
 .hero-art {
+  perspective: 1100px;
+}
+.hero-stage {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(6deg - var(--tilt-y, 0) * 8deg))
+    rotateY(calc(-14deg + var(--tilt-x, 0) * 12deg));
+  transition: transform 0.3s ease-out;
 }
-.hero-art img {
+.hero-stage img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--radius);
+  box-shadow: 0 18px 30px rgba(38, 58, 48, 0.16);
+  animation: hero-in 0.8s ease-out both;
 }
-.hero-art img:nth-child(2) {
-  transform: translateY(20px);
+.hero-stage img:nth-child(1) {
+  transform: translateZ(30px);
+}
+.hero-stage img:nth-child(2) {
+  transform: translateY(20px) translateZ(70px);
+  animation-delay: 0.12s;
+}
+.hero-stage img:nth-child(3) {
+  transform: translateZ(10px);
+  animation-delay: 0.24s;
+}
+/* Arrival: each piece swings into place once (no endless motion beside the text). */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    rotate: y 35deg;
+  }
 }
 
 .impact {
@@ -86,6 +113,17 @@
   text-decoration: none;
   background: #fff;
   border: 1px solid var(--line);
+  /* 3D: the tile leans towards the mouse (appTilt directive). */
+  --tilt-strength: 8deg;
+  --tilt-depth: 700px;
+  transform: var(--tilt-transform);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+.tile:hover {
+  box-shadow: calc(var(--tilt-x, 0) * -8px) calc(10px + var(--tilt-y, 0) * -6px) 22px
+    rgba(38, 58, 48, 0.16);
 }
 .tile img {
   width: 100%;
