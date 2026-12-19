@@ -434,6 +434,32 @@ textarea.input {
   }
 }
 
+/* 3D tilt, shared by every element that has the appTilt directive (class .tilt).
+   The directive writes --tilt-x and --tilt-y (-1 to 1); each element only chooses its
+   strength and depth, then uses transform: var(--tilt-transform). */
+.tilt {
+  --tilt-strength: 6deg;
+  --tilt-depth: 900px;
+  --tilt-transform: perspective(var(--tilt-depth))
+    rotateX(calc(var(--tilt-y, 0) * -1 * var(--tilt-strength)))
+    rotateY(calc(var(--tilt-x, 0) * var(--tilt-strength)));
+}
+
+/* 3D product photo (product page): leans towards the mouse, see shared/tilt.
+   Kept here rather than in product-detail.css to stay under that file's size budget. */
+.tilt-photo {
+  --tilt-strength: 4deg;
+  --tilt-depth: 1200px;
+  transform: var(--tilt-transform);
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+}
+.tilt-photo:hover {
+  box-shadow: calc(var(--tilt-x, 0) * -12px) calc(14px + var(--tilt-y, 0) * -8px) 30px
+    rgba(38, 58, 48, 0.16);
+}
+
 /* Phones: leave room for the bottom navigation bar (shared/bottom-nav). */
 @media (max-width: 600px) {
   body {

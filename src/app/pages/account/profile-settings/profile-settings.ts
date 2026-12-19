@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth.service';
+import { showError } from '../../../core/forms';
 import { ToastService } from '../../../core/toast.service';
 import { CITIES, cleanPhone, passwordsMatch, TN_PHONE } from '../../../core/validators';
 
@@ -76,14 +77,12 @@ export class ProfileSettings {
 
   /** Should the error under this profile field be shown? */
   profileInvalid(name: ProfileField): boolean {
-    const control = this.profileForm.controls[name];
-    return control.invalid && (control.touched || this.profileSubmitted());
+    return showError(this.profileForm.controls[name], this.profileSubmitted());
   }
 
   /** Should the error under this password field be shown? */
   passwordInvalid(name: PasswordField): boolean {
-    const control = this.passwordForm.controls[name];
-    return control.invalid && (control.touched || this.passwordSubmitted());
+    return showError(this.passwordForm.controls[name], this.passwordSubmitted());
   }
 
   /** True when the two new passwords are filled in but different. */

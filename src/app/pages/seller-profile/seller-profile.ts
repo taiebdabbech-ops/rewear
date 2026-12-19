@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { initials } from '../../core/format';
 import { ListingService } from '../../core/listing.service';
 import { newId } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -76,10 +77,8 @@ export class SellerProfile {
     comment: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(300)]],
   });
 
-  /** Letters of the seller avatar. */
-  initials(firstName: string, lastName: string): string {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  }
+  /** Letters of the seller avatar (shared helper in core/format.ts). */
+  readonly initials = initials;
 
   /** Publishes the review, then empties the form. */
   submitReview(): void {

@@ -10,6 +10,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { showError } from '../../core/forms';
 import { resizeImage } from '../../core/image-utils';
 import { ListingService } from '../../core/listing.service';
 import {
@@ -127,8 +128,7 @@ export class Sell {
 
   /** True when a field must show its error message. */
   invalid(name: string): boolean {
-    const control = this.form.get(name);
-    return !!control && control.invalid && (control.touched || this.submitted());
+    return showError(this.form.get(name), this.submitted());
   }
 
   /** Names of the fields that block publication, in the order of the form. */

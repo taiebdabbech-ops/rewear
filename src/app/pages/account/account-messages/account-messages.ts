@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { timeAgo } from '../../../core/image-utils';
+import { timeAgo } from '../../../core/format';
 import { ListingService } from '../../../core/listing.service';
 import { Inbox, MessageService } from '../../../core/message.service';
 import { Message } from '../../../core/models';
